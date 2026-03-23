@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Bizvin · Attendance Admin</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f0f0d;--paper:#f5f2eb;--warm:#e8e3d6;--white:#fff;
+  --accent:#2a5c3f;--al:#d4eddd;--ab:#b2d9c1;--am:#8db89e;
+  --danger:#b84040;--dl:#fdeaea;--db:#f0bebe;
+  --muted:#7a7264;--faint:#a09880;--vf:#b0a890;
+  --sans:'DM Sans',sans-serif;--serif:'DM Serif Display',serif;--mono:'DM Mono',monospace;
+}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);min-height:100vh}
+
+/* LOGIN */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background-image:linear-gradient(var(--warm) 1px,transparent 1px),linear-gradient(90deg,var(--warm) 1px,transparent 1px);
+  background-size:48px 48px}
+.lcard{background:var(--white);border:1.5px solid var(--warm);border-radius:4px;
+  width:100%;max-width:380px;padding:44px 40px;box-shadow:8px 8px 0 var(--warm)}
+.lcard h1{font-family:var(--serif);font-size:28px;margin-bottom:4px}
+.lcard h1 em{font-style:italic;color:var(--accent)}
+.lcard p{font-size:13px;color:var(--muted);margin-bottom:32px;font-weight:300}
+label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+input[type=password]{width:100%;padding:12px 14px;border:1.5px solid var(--warm);border-radius:2px;
+  font-family:var(--sans);font-size:15px;color:var(--ink);background:var(--paper);outline:none;
+  transition:border-color .2s;margin-bottom:20px}
+input[type=password]:focus{border-color:var(--accent);background:var(--white)}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 20px;border:none;
+  border-radius:2px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;cursor:pointer;
+  background:var(--ink);color:var(--paper);transition:background .2s,transform .15s;width:100%}
+.btn:hover{background:var(--accent);transform:translateY(-1px)}
+.btn.sm{width:auto;padding:7px 14px;font-size:11px}
+.btn.ghost{background:var(--warm);color:var(--ink)}
+.btn.ghost:hover{background:#d8d3c4}
+.err{margin-top:12px;padding:10px 12px;background:var(--dl);border:1px solid var(--db);
+  border-radius:2px;font-size:12px;color:var(--danger);font-family:var(--mono);display:none}
+
+/* DASHBOARD */
+#dash{display:none}
+.topbar{background:var(--ink);padding:14px 32px;display:flex;align-items:center;justify-content:space-between}
+.topbar-l{font-family:var(--serif);font-size:20px;color:var(--paper)}
+.topbar-l em{font-style:italic;color:#8db89e}
+.topbar-r{display:flex;align-items:center;gap:16px}
+.topbar-date{font-family:var(--mono);font-size:11px;color:#5a5a58}
+.signout{font-family:var(--mono);font-size:11px;color:#5a5a58;background:none;
+  border:1px solid #3a3a38;padding:5px 12px;border-radius:2px;cursor:pointer;transition:color .2s,border-color .2s}
+.signout:hover{color:var(--paper);border-color:#8a8880}
+
+.main{padding:32px;max-width:1100px;margin:0 auto}
+
+/* Summary */
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px}
+.sc{background:var(--white);border:1.5px solid var(--warm);border-radius:4px;padding:24px}
+.sc .sl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+.sc .sv{font-family:var(--serif);font-size:40px;color:var(--ink);line-height:1}
+.sc .ss{font-size:12px;color:var(--muted);margin-top:6px}
+.sc.hi{background:var(--accent);border-color:var(--accent)}
+.sc.hi .sl{color:#8db89e}.sc.hi .sv{color:#fff}.sc.hi .ss{color:#8db89e}
+
+/* Filter row */
+.filterrow{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.filterrow label{margin:0}
+input[type=date]{padding:7px 12px;border:1.5px solid var(--warm);border-radius:2px;
+  font-family:var(--mono);font-size:12px;background:var(--paper);color:var(--ink);outline:none}
+
+/* Table card */
+.tc{background:var(--white);border:1.5px solid var(--warm);border-radius:4px;overflow:hidden}
+.tc-head{padding:16px 24px;border-bottom:1px solid var(--warm);display:flex;justify-content:space-between;align-items:center}
+.tc-head h2{font-family:var(--serif);font-size:20px;font-weight:400}
+.live{font-family:var(--mono);font-size:10px;background:var(--al);color:var(--accent);
+  border:1px solid var(--ab);padding:4px 10px;border-radius:2px;display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+table{width:100%;border-collapse:collapse}
+thead th{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--faint);text-align:left;padding:12px 20px;border-bottom:1px solid var(--warm);background:var(--paper)}
+tbody tr{border-bottom:1px solid var(--warm);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#faf8f3}
+tbody tr.hidden-row{opacity:.35}
+td{padding:13px 20px;font-size:13px}
+td.nm{font-weight:500}
+td.tm{font-family:var(--mono);font-size:13px;color:var(--accent)}
+td.ip{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.hbtn{padding:5px 12px;border:1px solid var(--warm);border-radius:2px;background:var(--white);
+  font-family:var(--mono);font-size:10px;color:var(--danger);cursor:pointer;transition:background .15s}
+.hbtn:hover{background:var(--dl);border-color:var(--db)}
+.hidden-tag{font-family:var(--mono);font-size:10px;color:var(--vf)}
+.empty{padding:48px;text-align:center;color:var(--faint);font-family:var(--mono);font-size:13px}
+.refresh{padding:10px 20px;font-family:var(--mono);font-size:10px;color:var(--vf);
+  border-top:1px solid var(--warm);text-align:right}
+
+@media(max-width:700px){
+  .summary{grid-template-columns:1fr 1fr}
+  .main{padding:16px}
+  .topbar{padding:12px 16px}
+  thead th:nth-child(4),td:nth-child(4){display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lcard">
+    <h1>Admin <em>access</em></h1>
+    <p>Bizvin LLP · Attendance System</p>
+    <label>Password</label>
+    <input type="password" id="pw" placeholder="Enter admin password"
+      onkeydown="if(event.key==='Enter')login()"/>
+    <button class="btn" onclick="login()">Sign in →</button>
+    <div class="err" id="err">Incorrect password. Try again.</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash">
+  <div class="topbar">
+    <div class="topbar-l">Bizvin <em>Attendance</em></div>
+    <div class="topbar-r">
+      <span class="topbar-date" id="clock">—</span>
+      <button class="signout" onclick="signout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="summary">
+      <div class="sc hi">
+        <div class="sl">Checked in today</div>
+        <div class="sv" id="sIn">—</div>
+        <div class="ss" id="sInSub">loading...</div>
+      </div>
+      <div class="sc">
+        <div class="sl">Total registered</div>
+        <div class="sv" id="sTotal">—</div>
+        <div class="ss">employee devices</div>
+      </div>
+      <div class="sc">
+        <div class="sl">Not yet in</div>
+        <div class="sv" id="sOut">—</div>
+        <div class="ss">as of now</div>
+      </div>
+    </div>
+
+    <div class="filterrow">
+      <label>Date</label>
+      <input type="date" id="dateFilter"/>
+      <button class="btn sm" onclick="loadTable()">Filter</button>
+      <button class="btn sm ghost" onclick="resetDate()">Today</button>
+    </div>
+
+    <div class="tc">
+      <div class="tc-head">
+        <h2>Attendance log</h2>
+        <div class="live"><div class="dot"></div>Live · 30s refresh</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Check-in time</th>
+            <th>IP address</th>
+            <th>WiFi</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+      </table>
+      <div class="refresh" id="refreshNote">—</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Change this to your Railway URL once deployed
+const API = location.hostname === 'localhost' ? 'http://localhost:3000' : '';
+
+let token = sessionStorage.getItem('adminToken');
+let timer;
+
+window.onload = () => {
+  tick();
+  setInterval(tick, 30000);
+  if (token) showDash();
+};
+
+function tick() {
+  const now = new Date();
+  const el = document.getElementById('clock');
+  if (el) el.textContent =
+    now.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}) +
+    ' · ' + now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+
+async function login() {
+  const pw = document.getElementById('pw').value;
+  try {
+    const r = await fetch(`${API}/api/admin/login`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({password:pw})
+    });
+    const d = await r.json();
+    if (r.ok) {
+      token = d.token;
+      sessionStorage.setItem('adminToken', token);
+      showDash();
+    } else {
+      document.getElementById('err').style.display = 'block';
+    }
+  } catch {
+    document.getElementById('err').textContent = 'Cannot reach server.';
+    document.getElementById('err').style.display = 'block';
+  }
+}
+
+function signout() {
+  sessionStorage.removeItem('adminToken'); token = null;
+  clearInterval(timer);
+  document.getElementById('dash').style.display = 'none';
+  document.getElementById('login').style.display = 'flex';
+}
+
+function showDash() {
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('dash').style.display = 'block';
+  document.getElementById('dateFilter').value = new Date().toISOString().split('T')[0];
+  loadSummary(); loadTable();
+  timer = setInterval(() => { loadSummary(); loadTable(); }, 30000);
+}
+
+async function loadSummary() {
+  try {
+    const r = await fetch(`${API}/api/admin/today`,{headers:{'x-admin-token':token}});
+    const d = await r.json();
+    document.getElementById('sIn').textContent    = d.checked_in;
+    document.getElementById('sTotal').textContent = d.total_registered;
+    document.getElementById('sOut').textContent   = Math.max(0, d.total_registered - d.checked_in);
+    document.getElementById('sInSub').textContent = `out of ${d.total_registered} registered`;
+  } catch {}
+}
+
+async function loadTable() {
+  const date = document.getElementById('dateFilter').value;
+  try {
+    const r = await fetch(`${API}/api/admin/checkins?date=${date}`,{headers:{'x-admin-token':token}});
+    const rows = await r.json();
+    render(rows);
+    document.getElementById('refreshNote').textContent =
+      'Last refreshed: ' + new Date().toLocaleTimeString('en-IN');
+  } catch {
+    document.getElementById('tbody').innerHTML = '<tr><td colspan="6" class="empty">Could not load data.</td></tr>';
+  }
+}
+
+function render(rows) {
+  const tb = document.getElementById('tbody');
+  if (!rows.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="empty">No check-ins for this date.</td></tr>';
+    return;
+  }
+  tb.innerHTML = rows.map(r => {
+    const t = new Date(r.checkin_time).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const hidden = r.is_hidden === 1;
+    return `<tr class="${hidden?'hidden-row':''}">
+      <td class="nm">${r.employee_name}</td>
+      <td class="tm">${t}</td>
+      <td class="ip">${r.ip_address}</td>
+      <td class="ip">${r.wifi_ssid}</td>
+      <td>${hidden ? '<span class="hidden-tag">Hidden</span>' : '<span style="font-size:11px;color:var(--accent)">Visible</span>'}</td>
+      <td>${hidden
+        ? '<span class="hidden-tag">Removed</span>'
+        : `<button class="hbtn" onclick="hide(${r.id})">Remove from view</button>`
+      }</td>
+    </tr>`;
+  }).join('');
+}
+
+async function hide(id) {
+  if (!confirm('This hides the entry from employee view. The record stays permanently in the database. Continue?')) return;
+  await fetch(`${API}/api/admin/checkins/${id}/hide`,{method:'PATCH',headers:{'x-admin-token':token}});
+  loadTable(); loadSummary();
+}
+
+function resetDate() {
+  document.getElementById('dateFilter').value = new Date().toISOString().split('T')[0];
+  loadTable();
+}
+</script>
+</body>
+</html>
